@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تتبع التقدم في النادي</title>
+    <!-- Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            position: relative;
+            max-width: 90%;
+            width: 500px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .close-button {
+            position: absolute;
+            top: 1rem;
+            right: 1.5rem;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #9ca3af;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="container mx-auto max-w-5xl bg-white rounded-3xl shadow-xl overflow-hidden">
+        <header class="bg-gray-800 text-white text-center py-8 rounded-t-3xl">
+            <h1 class="text-3xl font-bold">تتبع تقدمك في النادي</h1>
+            <p class="text-lg mt-2 text-gray-300">سجل بياناتك، تتبع تمارينك، وحقق أهدافك</p>
+        </header>
+
+        <main class="p-6 md:p-10 lg:p-12">
+            
+            <!-- User Information Form Section -->
+            <section class="mb-12 p-6 bg-gray-50 rounded-2xl shadow-inner">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">معلوماتي</h2>
+                <form id="userInfoForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="weight" class="block text-sm font-medium text-gray-700">الوزن (كجم)</label>
+                        <input type="number" id="weight" name="weight" placeholder="مثال: 75" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div>
+                        <label for="height" class="block text-sm font-medium text-gray-700">الطول (سم)</label>
+                        <input type="number" id="height" name="height" placeholder="مثال: 175" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div>
+                        <label for="bodyFat" class="block text-sm font-medium text-gray-700">نسبة الدهون (%)</label>
+                        <input type="number" id="bodyFat" name="bodyFat" placeholder="مثال: 18" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div>
+                        <label for="logDate" class="block text-sm font-medium text-gray-700">تاريخ التسجيل</label>
+                        <input type="date" id="logDate" name="logDate" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div class="md:col-span-2 mt-4">
+                        <button type="submit" class="w-full bg-gray-800 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800 transition duration-200 ease-in-out">
+                            حفظ
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Weekly Workout Schedule Section -->
+            <section class="mb-12">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">جدول التمارين الأسبوعي</h2>
+                <div id="weeklySchedule" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Schedule items will be dynamically generated here by JavaScript -->
+                </div>
+            </section>
+
+            <!-- Daily Progress Log Section -->
+            <section class="mb-12 p-6 bg-gray-50 rounded-2xl shadow-inner">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">تسجيل بيانات اليوم</h2>
+                <form id="dailyLogForm" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label for="weightLifted" class="block text-sm font-medium text-gray-700">كم كيلو رفعت اليوم؟ (كجم)</label>
+                        <input type="number" id="weightLifted" name="weightLifted" placeholder="مثال: 50" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div>
+                        <label for="caloriesBurned" class="block text-sm font-medium text-gray-700">كم كالوري حرقت اليوم؟ (كالوري)</label>
+                        <input type="number" id="caloriesBurned" name="caloriesBurned" placeholder="مثال: 300" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div>
+                        <label for="caloriesEaten" class="block text-sm font-medium text-gray-700">كم كالوري أكلت اليوم؟ (كالوري)</label>
+                        <input type="number" id="caloriesEaten" name="caloriesEaten" placeholder="مثال: 2000" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50 transition duration-150 ease-in-out p-3">
+                    </div>
+                    <div class="md:col-span-3 mt-4">
+                        <button type="submit" class="w-full bg-gray-800 text-white font-semibold py-3 px-6 rounded-lg shadow-md hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-800 transition duration-200 ease-in-out">
+                            سجل البيانات
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Status Message Box -->
+            <div id="statusMessage" class="p-4 bg-green-100 text-green-700 rounded-lg hidden"></div>
+
+        </main>
+    </div>
+
+    <!-- Exercise Details Modal -->
+    <div id="exerciseModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <h3 id="modalTitle" class="text-2xl font-bold mb-4"></h3>
+            <img id="modalImage" src="" alt="Exercise image" class="w-full h-auto rounded-xl mb-4 shadow-lg">
+            <p id="modalDescription" class="text-gray-700"></p>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for the weekly workout schedule
+        // Note: In a real application, this data would come from a database.
+        const weeklyScheduleData = [
+            {
+                day: "الأحد",
+                split: "صدر و ترايسبس",
+                exercises: [
+                    { name: "تمرين ضغط البنش", description: "تمرين أساسي لتقوية عضلات الصدر والكتف.", image: "https://placehold.co/400x300/e5e7eb/000?text=Bench+Press" },
+                    { name: "رفرفة الصدر", description: "يستهدف الجزء الأوسط من الصدر لزيادة العزل العضلي.", image: "https://placehold.co/400x300/e5e7eb/000?text=Dumbbell+Fly" },
+                    { name: "ضغط كيبل", description: "تمرين يركز على عضلات الترايسبس لتعزيز القوة.", image: "https://placehold.co/400x300/e5e7eb/000?text=Tricep+Pushdown" },
+                ]
+            },
+            {
+                day: "الإثنين",
+                split: "ظهر و بايسيبس",
+                exercises: [
+                    { name: "سحب عريض", description: "يقوي عضلات الظهر العلوية ويوسعها.", image: "https://placehold.co/400x300/e5e7eb/000?text=Lat+Pulldown" },
+                    { name: "التجديف بالبار", description: "يعزز قوة وسمك عضلات الظهر.", image: "https://placehold.co/400x300/e5e7eb/000?text=Barbell+Row" },
+                    { name: "المرجحة بالدامبلز", description: "تمرين يركز على عضلات البايسبس لزيادة الحجم.", image: "https://placehold.co/400x300/e5e7eb/000?text=Dumbbell+Curl" },
+                ]
+            },
+            {
+                day: "الثلاثاء",
+                split: "أرجل و كتف",
+                exercises: [
+                    { name: "سكوات بالبار", description: "تمرين شامل لكامل الجزء السفلي من الجسم.", image: "https://placehold.co/400x300/e5e7eb/000?text=Squat" },
+                    { name: "ضغط الأرجل", description: "يستهدف عضلات الفخذ الأمامية والخلفية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Leg+Press" },
+                    { name: "الضغط العسكري", description: "تمرين أساسي لتقوية عضلات الكتف.", image: "https://placehold.co/400x300/e5e7eb/000?text=Military+Press" },
+                ]
+            },
+            {
+                day: "الأربعاء",
+                split: "راحة",
+                exercises: []
+            },
+            {
+                day: "الخميس",
+                split: "تكرار (صدر و ترايسبس)",
+                exercises: [
+                    { name: "تمرين ضغط البنش", description: "تكرار تمارين الصدر والترايسبس لزيادة الكثافة العضلية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Bench+Press" },
+                    { name: "رفرفة الصدر", description: "تكرار تمارين الصدر والترايسبس لزيادة الكثافة العضلية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Dumbbell+Fly" },
+                    { name: "ضغط كيبل", description: "تكرار تمارين الصدر والترايسبس لزيادة الكثافة العضلية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Tricep+Pushdown" },
+                ]
+            },
+            {
+                day: "الجمعة",
+                split: "تكرار (ظهر و بايسيبس)",
+                exercises: [
+                    { name: "سحب عريض", description: "تكرار تمارين الظهر والبايسبس لزيادة الكثافة العضلية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Lat+Pulldown" },
+                    { name: "التجديف بالبار", description: "تكرار تمارين الظهر والبايسبس لزيادة الكثافة العضلية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Barbell+Row" },
+                    { name: "المرجحة بالدامبلز", description: "تكرار تمارين الظهر والبايسبس لزيادة الكثافة العضلية.", image: "https://placehold.co/400x300/e5e7eb/000?text=Dumbbell+Curl" },
+                ]
+            },
+            {
+                day: "السبت",
+                split: "راحة",
+                exercises: []
+            },
+        ];
+
+        const userInfo = {};
+        const dailyLogs = {};
+
+        // Function to show a temporary status message
+        function showStatus(message, isSuccess = true) {
+            const statusBox = document.getElementById('statusMessage');
+            statusBox.textContent = message;
+            statusBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+            statusBox.classList.add(isSuccess ? 'bg-green-100' : 'bg-red-100', isSuccess ? 'text-green-700' : 'text-red-700');
+            statusBox.classList.remove('hidden');
+            setTimeout(() => {
+                statusBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Function to render the weekly schedule
+        function renderWeeklySchedule() {
+            const container = document.getElementById('weeklySchedule');
+            container.innerHTML = ''; // Clear previous content
+
+            weeklyScheduleData.forEach(dayData => {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'bg-white rounded-2xl shadow-md p-6 border border-gray-200 hover:shadow-lg transition-shadow duration-300';
+                
+                dayCard.innerHTML = `
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">${dayData.day}</h3>
+                    <p class="text-sm font-medium text-indigo-600 mb-4">${dayData.split}</p>
+                    <ul class="space-y-3">
+                        ${dayData.exercises.map(ex => `
+                            <li class="bg-gray-100 rounded-lg p-3 text-sm text-gray-700 cursor-pointer hover:bg-gray-200 transition duration-150 ease-in-out" 
+                                onclick="showExerciseModal('${ex.name}', '${ex.description}', '${ex.image}')">
+                                ${ex.name}
+                            </li>
+                        `).join('')}
+                    </ul>
+                `;
+                container.appendChild(dayCard);
+            });
+        }
+
+        // Function to show the exercise details modal
+        function showExerciseModal(name, description, imageUrl) {
+            const modal = document.getElementById('exerciseModal');
+            document.getElementById('modalTitle').textContent = name;
+            document.getElementById('modalDescription').textContent = description;
+            document.getElementById('modalImage').src = imageUrl;
+            modal.style.display = 'flex';
+        }
+
+        // Function to close the exercise details modal
+        function closeModal() {
+            const modal = document.getElementById('exerciseModal');
+            modal.style.display = 'none';
+        }
+
+        // Handle user info form submission
+        document.getElementById('userInfoForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            for (const [key, value] of formData.entries()) {
+                userInfo[key] = value;
+            }
+            showStatus('تم حفظ معلوماتك بنجاح!', true);
+            console.log('User Info:', userInfo); // Log data for demonstration
+        });
+
+        // Handle daily log form submission
+        document.getElementById('dailyLogForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const today = new Date().toISOString().split('T')[0];
+            
+            const log = {};
+            for (const [key, value] of formData.entries()) {
+                if (value) {
+                    log[key] = parseFloat(value);
+                }
+            }
+
+            if (Object.keys(log).length > 0) {
+                dailyLogs[today] = log;
+                showStatus('تم تسجيل بيانات اليوم بنجاح!', true);
+                console.log('Daily Logs:', dailyLogs); // Log data for demonstration
+            } else {
+                showStatus('يرجى إدخال بيانات واحدة على الأقل.', false);
+            }
+        });
+
+        // Initial render on page load
+        window.onload = renderWeeklySchedule;
+    </script>
+</body>
+</html>
+
